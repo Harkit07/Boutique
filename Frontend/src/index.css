@@ -1,62 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap');
+
 :root {
-  /* ---- Typography ---- */
-  --font-family-primary:
-    "Instrument Sans", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  --font-size-xs: 0.833rem;
+  --font-family-heading: 'Playfair Display', Georgia, serif;
+  --font-family-body: 'Inter', 'Segoe UI', sans-serif;
+
+  --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 0.9375rem;
   --font-size-lg: 1rem;
-  --font-size-xl: 1.0625rem;
-  --font-size-2xl: 1.125rem;
-  --font-size-3xl: 1.25rem;
-  --font-size-4xl: 1.75rem;
+  --font-size-xl: 1.125rem;
+  --font-size-2xl: 1.375rem;
+  --font-size-3xl: 1.75rem;
+  --font-size-4xl: 2.25rem;
+  --font-size-5xl: 3rem;
 
   --font-weight-base: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
-  --line-height-base: 1.714;
+  --line-height-base: 1.55;
 
-  /* ---- Colors ---- */
-  --color-text-primary: #444444;
-  --color-text-secondary: #111111;
-  --color-text-tertiary: #ffffff;
-  --color-surface-base: #000000;
-  --color-surface-raised: #e3b94d;
+  /* Brand Palette */
+  --color-navy: #0b1f3a;
+  --color-navy-dark: #07162b;
+  --color-navy-light: #16335b;
+  --color-gold: #c9a227;
+  --color-gold-light: #dfbe58;
+  --color-gold-dark: #9e7d18;
+  --color-gold-soft: #f3ebd8;
+  --color-cream: #faf7f2;
+  --color-cream-dark: #f2ece1;
+  --color-white: #ffffff;
+
+  --color-text-primary: #18181b;
+  --color-text-secondary: #52525b;
+  --color-text-muted: #71717a;
+  --color-text-tertiary: #a1a1aa;
+  --color-border: #e7e1d6;
+  --color-border-dark: #d5ccb9;
+
+  --color-surface-base: #0b1f3a;
+  --color-surface-raised: #c9a227;
   --color-surface-white: #ffffff;
-  --color-surface-light: #fafafa;
-  --color-surface-muted: #f5f5f5;
+  --color-surface-light: #faf7f2;
+  --color-surface-muted: #f4f1ea;
 
-  --color-feedback-success: #2e7d32;
-  --color-feedback-error: #c62828;
-  --color-feedback-warning: #ed6c02;
-  --color-feedback-info: #0288d1;
+  --color-feedback-success: #1f7a4c;
+  --color-feedback-error: #b91c1c;
+  --color-feedback-warning: #b45309;
+  --color-feedback-info: #0369a1;
 
-  /* ---- Spacing ---- */
-  --space-1: 1px;
-  --space-2: 5px;
-  --space-3: 8px;
-  --space-4: 10px;
-  --space-5: 15px;
-  --space-6: 16px;
-  --space-7: 20px;
-  --space-8: 25px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 2.5rem;
+  --space-9: 3rem;
 
-  /* ---- Radius ---- */
-  --radius-xs: 5px;
-  --radius-sm: 10px;
-  --radius-md: 30px;
-  --radius-lg: 50px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
 
-  /* ---- Shadows ---- */
-  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.3);
+  --shadow-1: 0 2px 12px rgba(11, 31, 58, 0.06);
+  --shadow-2: 0 10px 30px rgba(11, 31, 58, 0.1);
 
-  /* ---- Motion ---- */
-  --motion-duration-instant: 300ms;
-  --motion-duration-fast: 400ms;
+  --motion-duration-instant: 200ms;
+  --motion-duration-fast: 300ms;
 }
 
-/* ---- Global Reset ---- */
 * {
   margin: 0;
   padding: 0;
@@ -70,13 +86,15 @@ html {
 }
 
 body {
-  font-family: var(--font-family-primary);
+  font-family: var(--font-family-body);
   font-weight: var(--font-weight-base);
   line-height: var(--line-height-base);
-  background-color: var(--color-surface-light);
+  background-color: var(--color-cream);
   color: var(--color-text-primary);
   margin: 0;
   padding: 0;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 #root {
@@ -86,45 +104,126 @@ body {
   flex-direction: column;
 }
 
-/* ---- Focus-visible (WCAG 2.2 AA) ---- */
-*:focus-visible {
-  outline: 2px solid var(--color-surface-raised);
-  outline-offset: 2px;
-  border-radius: var(--radius-xs);
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-heading);
+  font-weight: 600;
+  color: var(--color-navy);
+  line-height: 1.2;
 }
 
-/* ---- Utility ---- */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  border: 0;
-}
-
-/* ---- Toast container ---- */
-.Toastify__toast-container {
-  margin-top: 70px;
-  padding: 0 12px;
-}
-
-/* ---- Link base ---- */
 a {
-  color: var(--color-text-secondary);
+  color: inherit;
   text-decoration: none;
   transition: color var(--motion-duration-instant);
 }
-a:hover {
-  color: var(--color-surface-raised);
-}
 
-/* ---- Buttons base ---- */
 button {
   border: none;
   background: none;
   font: inherit;
   cursor: pointer;
+  color: inherit;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  background: var(--color-cream);
+}
+
+.container-max {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Reusable Buttons & Badges */
+.btn-navy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-navy);
+  color: var(--color-white);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  padding: 11px 22px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gold);
+  letter-spacing: 0.4px;
+  transition: all 0.2s ease;
+}
+
+.btn-navy:hover {
+  background: var(--color-navy-light);
+  color: var(--color-gold-light);
+}
+
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--color-gold);
+  color: var(--color-white);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.3px;
+  transition: background 0.2s ease;
+}
+
+.btn-gold:hover {
+  background: var(--color-gold-dark);
+}
+
+.btn-outline-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--color-gold-dark);
+  border: 1px solid var(--color-gold);
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  transition: all 0.2s ease;
+}
+
+.btn-outline-gold:hover {
+  background: var(--color-gold);
+  color: var(--color-white);
+}
+
+.pill-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  background: var(--color-gold-soft);
+  color: var(--color-gold-dark);
+}
+
+.error {
+  color: var(--color-feedback-error);
+  font-size: var(--font-size-xs);
+  margin-top: 4px;
+}
+
+.Toastify__toast-container {
+  margin-top: 64px;
+  padding: 0 12px;
 }

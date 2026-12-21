@@ -1,8 +1,11 @@
-/* Center toast notifications */
 .toast-center {
   top: 70px !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
   width: auto !important;
   max-width: 90% !important;
+}
+
+.highlight {
+  color: var(--color-gold);
 }

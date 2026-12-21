@@ -1,92 +1,63 @@
-import React from "react";
+import React, { useState } from "react";
 import axios from "axios";
-import { useFormik } from "formik";
 import { useAuth } from "../context/MyContext";
-import Rating from "@mui/material/Rating";
-import Typography from "@mui/material/Typography";
 import { toast } from "react-toastify";
-
-const validate = (values) => {
-  const errors = {};
-  if (!values.about) {
-    errors.about = "Required";
-  } else if (values.about.length < 2) {
-    errors.about = "Review too short";
-  }
-  if (!values.rating) {
-    errors.rating = "Required";
-  } else if (values.rating < 1 || values.rating > 5) {
-    errors.rating = "Enter a rating between 1 to 5";
-  }
-  return errors;
-};
 
 const ReviewForm = ({ suit, fetchSuitDetails }) => {
   const { token } = useAuth();
+  const [rating, setRating] = useState(5);
+  const [about, setAbout] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const formik = useFormik({
-    initialValues: { about: "", rating: 1 },
-    validate,
-    onSubmit: async (values) => {
-      try {
-        const response = await axios.post(
-          `${import.meta.env.VITE_BASE_URL}/suits/${suit._id}/reviews`,
-          { about: values.about, rating: values.rating },
-          { headers: { Authorization: `Bearer ${token}` } },
-        );
-        if (response.status === 201) {
-          toast.success("Review Added successful!");
-          fetchSuitDetails();
-          formik.resetForm();
-        }
-      } catch (error) {
-        console.error(error.response?.data || error.message);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!about.trim()) return toast.error("Please write a review");
+    setSubmitting(true);
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_BASE_URL}/suits/${suit._id}/reviews`,
+        { rating, about },
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (res.status === 201 || res.status === 200) {
+        toast.success("Review submitted!");
+        setAbout("");
+        setRating(5);
+        fetchSuitDetails();
       }
-    },
-  });
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to submit review");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <div className="ea-page-wrapper">
-      <form onSubmit={formik.handleSubmit}>
-        <h2 className="ea-card-title">REVIEW: add new Review</h2>
-
-        <div className="ea-field">
-          <Typography component="legend">Rating</Typography>
-          <Rating
-            name="rating"
-            id="rating"
-            value={formik.values.rating}
-            onChange={(event, newValue) => {
-              formik.setFieldValue("rating", newValue === null ? 1 : newValue);
-            }}
-          />
-        </div>
-        {formik.errors.rating && (
-          <div className="error">{formik.errors.rating}</div>
-        )}
-
-        <div className="ea-field">
-          <label className="ea-label" htmlFor="about">
-            Review
-          </label>
-          <input
-            className="ea-input"
-            id="about"
-            name="about"
-            type="text"
-            onChange={formik.handleChange}
-            value={formik.values.about}
-          />
-        </div>
-        {formik.errors.about && (
-          <div className="error">{formik.errors.about}</div>
-        )}
-
-        <button type="submit" className="login-btn">
-          Add Review
-        </button>
-      </form>
-    </div>
+    <form className="pdp-review-form-card" onSubmit={handleSubmit}>
+      <h4>Share Your Experience</h4>
+      <div className="pdp-star-picker">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            type="button"
+            key={n}
+            className={n <= rating ? "active" : ""}
+            onClick={() => setRating(n)}
+            aria-label={`${n} star`}
+          >
+            ★
+          </button>
+        ))}
+      </div>
+      <textarea
+        rows="3"
+        placeholder="Write your review..."
+        value={about}
+        onChange={(e) => setAbout(e.target.value)}
+      />
+      <button type="submit" className="btn-gold full-width" disabled={submitting}>
+        {submitting ? "Submitting..." : "Submit Review"}
+      </button>
+    </form>
   );
 };
 

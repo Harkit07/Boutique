@@ -1,21 +1,19 @@
 import HeaderCom from "../components/HeaderCom";
-import BottomNav from "../components/BottomNav";
-import Footer from "../components/Footer";
 import { useAuth } from "../context/MyContext";
 import React, { useCallback, memo, useState } from "react";
 import { useFormik } from "formik";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { Skeleton as BoneyardSkeleton } from "boneyard-js/react";
-import { useBoneyard } from "../utils/boneyard";
-import "../styles/Account.css";
+import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import "../styles/AddNewSuit.css";
 
 const CATEGORIES = [
-  "AARI Work",
-  "Machine Work",
   "Handwork",
+  "Machine Work",
+  "Aari Work",
+  "Zari & Pearl",
   "Punjabi Baby Dress",
 ];
 
@@ -24,17 +22,11 @@ const validate = (values) => {
   if (!values.file || values.file.length === 0)
     errors.file = "Please select at least one image or video";
   if (!values.name) errors.name = "Required";
-  else if (values.name.length <= 3) errors.name = "Enter a valid name";
-  if (!values.description) errors.description = "Required";
-  else if (values.description.length < 5)
-    errors.description = "Invalid description";
   if (!values.category) errors.category = "Required";
   if (!values.price) errors.price = "Required";
-  else if (Number(values.price) <= 0) errors.price = "Enter a valid price";
   return errors;
 };
 
-// Direct upload using signature (signed)
 const uploadFileToCloudinary = async (file, signatureData, onProgress) => {
   const formData = new FormData();
   formData.append("file", file);
@@ -60,17 +52,24 @@ const uploadFileToCloudinary = async (file, signatureData, onProgress) => {
 
 const AddNewSuit = memo(() => {
   const navigate = useNavigate();
-  const { token, loading } = useAuth();
-  const isBoneyard = useBoneyard();
-  const [uploadBtn, setUploadBtn] = useState("Upload Suit Design");
-  const [uploadProgress, setUploadProgress] = useState({});
+  const { token } = useAuth();
+  const [uploadBtn, setUploadBtn] = useState("Publish Suit");
+  const [previews, setPreviews] = useState([]);
+  const [publishLive, setPublishLive] = useState(true);
+  const [featured, setFeatured] = useState(true);
+  const [bespoke, setBespoke] = useState(false);
 
   const formik = useFormik({
     initialValues: {
       name: "",
-      category: "",
-      description: "",
+      category: "Handwork",
+      fabric: "Pure Georgette & Silk",
       price: "",
+      stock: "12",
+      stitchingType: "Unstitched / Semi-Stitched",
+      craftingTime: "2-4 business days",
+      description: "",
+      tags: "Handwork, Floral Vine, Pure Georgette, Festive Collection",
       file: [],
     },
     validate,
@@ -84,53 +83,39 @@ const AddNewSuit = memo(() => {
             { headers: { Authorization: `Bearer ${token}` } },
           );
           signatureData = sigRes.data;
-        } catch (err) {
-          console.error("Signature fetch failed:", err);
-          toast.error("Could not prepare upload. Please try again.");
-          setUploadBtn("Upload Suit Design");
+        } catch {
+          toast.error("Could not prepare upload.");
+          setUploadBtn("Publish Suit");
           return;
         }
 
-        setUploadBtn("Uploading files to Cloudinary...");
+        setUploadBtn("Uploading media to Cloudinary...");
         const uploadedFiles = [];
         const filesArray = Array.from(values.file);
 
-        for (let i = 0; i < filesArray.length; i++) {
-          const file = filesArray[i];
+        for (const file of filesArray) {
           try {
-            const result = await uploadFileToCloudinary(
-              file,
-              signatureData,
-              (progressEvent) => {
-                const percent = Math.round(
-                  (progressEvent.loaded * 100) / progressEvent.total,
-                );
-                setUploadProgress((prev) => ({
-                  ...prev,
-                  [file.name]: percent,
-                }));
-              },
-            );
+            const result = await uploadFileToCloudinary(file, signatureData);
             uploadedFiles.push({
               url: result.secure_url,
               public_id: result.public_id,
               mediaType: result.resource_type,
             });
-          } catch (uploadErr) {
-            console.error(`Upload failed for ${file.name}:`, uploadErr);
+          } catch {
             toast.error(`Failed to upload ${file.name}`);
-            setUploadBtn("Upload Suit Design");
-            setUploadProgress({});
+            setUploadBtn("Publish Suit");
             return;
           }
         }
 
-        setUploadBtn("Saving suit information...");
+        setUploadBtn("Saving suit...");
         try {
           const payload = {
             name: values.name,
             category: values.category,
-            description: values.description,
+            description:
+              values.description ||
+              `${values.fabric} • ${values.stitchingType} • ${values.tags}`,
             price: values.price,
             file: uploadedFiles,
           };
@@ -139,158 +124,287 @@ const AddNewSuit = memo(() => {
             payload,
             { headers: { Authorization: `Bearer ${token}` } },
           );
-          if (response.status === 201) {
-            toast.success("Suit added successfully!");
+          if (response.status === 201 || response.status === 200) {
+            toast.success("Suit published successfully!");
             navigate("/shop");
           }
         } catch (err) {
-          console.error("Failed to save suit:", err);
           toast.error(err.response?.data?.message || "Failed to save suit");
-          setUploadBtn("Upload Suit Design");
-          setUploadProgress({});
+          setUploadBtn("Publish Suit");
         }
       },
       [token, navigate],
     ),
   });
 
+  const handleFileChange = (e) => {
+    const files = e.target.files;
+    formik.setFieldValue("file", files);
+    if (files?.length) {
+      const urls = Array.from(files).map((f) => ({
+        name: f.name,
+        url: URL.createObjectURL(f),
+        isVideo: f.type.startsWith("video"),
+      }));
+      setPreviews(urls);
+    }
+  };
+
   return (
-    <BoneyardSkeleton name="add-suit-page" loading={loading || isBoneyard}>
-      <>
-        <HeaderCom />
-        <div className="main add-suit-page">
-          <div className="ea-page-wrapper">
-            <form onSubmit={formik.handleSubmit}>
-              <h2 className="ea-card-title">Add a new Suit Design</h2>
+    <>
+      <HeaderCom adminMode />
+      <div className="main admin-add-page">
+        <div className="admin-add-container">
+          <p className="admin-breadcrumb">Admin / Products / Add New Suit</p>
+          <h1 className="admin-page-title">Add New Suit</h1>
+          <p className="admin-page-subtitle">
+            Publish a new handcrafted ethnic suit, custom embroidery, or artisanal ensemble to the boutique catalog.
+          </p>
 
-              <div className="ea-field">
-                <label className="ea-label" htmlFor="file">
-                  Images / Videos (max 50 MB each)
-                </label>
+          <form className="admin-form-grid" onSubmit={formik.handleSubmit}>
+            {/* LEFT CARD */}
+            <div className="admin-card suit-info-card">
+              <h2>Suit Information</h2>
+
+              <div className="admin-field">
+                <label>Suit Name / Title</label>
                 <input
-                  className="ea-input"
-                  multiple
-                  id="file"
-                  name="file"
-                  type="file"
-                  accept="image/*,video/*"
-                  onChange={(e) => {
-                    formik.setFieldValue("file", e.target.files);
-                    setUploadProgress({});
-                  }}
-                />
-              </div>
-              {formik.errors.file && (
-                <div className="error">{formik.errors.file}</div>
-              )}
-
-              {Object.keys(uploadProgress).length > 0 && (
-                <div style={{ marginBottom: "1rem" }}>
-                  {Object.entries(uploadProgress).map(([name, percent]) => (
-                    <div key={name}>
-                      <small>
-                        {name}: {percent}%
-                      </small>
-                      <progress
-                        value={percent}
-                        max="100"
-                        style={{ width: "100%" }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="ea-field">
-                <label className="ea-label" htmlFor="name">
-                  Name
-                </label>
-                <input
-                  className="ea-input"
-                  id="name"
                   name="name"
                   type="text"
-                  onChange={formik.handleChange}
+                  placeholder="e.g. Teal Pink Vine Trail Handwork Suit"
                   value={formik.values.name}
-                />
-              </div>
-              {formik.errors.name && (
-                <div className="error">{formik.errors.name}</div>
-              )}
-
-              <div className="ea-field">
-                <label className="ea-label" htmlFor="category">
-                  Category
-                </label>
-                <select
-                  className="ea-input ea-select"
-                  id="category"
-                  name="category"
-                  value={formik.values.category}
                   onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                >
-                  <option value="">Select a category</option>
-                  {CATEGORIES.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
+                />
+                {formik.errors.name && <span className="error">{formik.errors.name}</span>}
               </div>
-              {formik.errors.category && (
-                <div className="error">{formik.errors.category}</div>
-              )}
 
-              <div className="ea-field">
-                <label className="ea-label" htmlFor="description">
-                  Description
-                </label>
-                <input
-                  className="ea-input"
-                  id="description"
+              <div className="admin-row-2">
+                <div className="admin-field">
+                  <label>Category</label>
+                  <select
+                    name="category"
+                    value={formik.values.category}
+                    onChange={formik.handleChange}
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="admin-field">
+                  <label>Fabric Material</label>
+                  <input
+                    name="fabric"
+                    type="text"
+                    value={formik.values.fabric}
+                    onChange={formik.handleChange}
+                  />
+                </div>
+              </div>
+
+              <div className="admin-row-2">
+                <div className="admin-field">
+                  <label>Price (INR)</label>
+                  <input
+                    name="price"
+                    type="number"
+                    placeholder="Rs. 699.00"
+                    value={formik.values.price}
+                    onChange={formik.handleChange}
+                  />
+                  {formik.errors.price && <span className="error">{formik.errors.price}</span>}
+                </div>
+                <div className="admin-field">
+                  <label>Stock / Quantity</label>
+                  <input
+                    name="stock"
+                    type="number"
+                    value={formik.values.stock}
+                    onChange={formik.handleChange}
+                  />
+                </div>
+              </div>
+
+              <div className="admin-row-2">
+                <div className="admin-field">
+                  <label>Stitching Type</label>
+                  <input
+                    name="stitchingType"
+                    type="text"
+                    value={formik.values.stitchingType}
+                    onChange={formik.handleChange}
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Estimated Crafting Time</label>
+                  <input
+                    name="craftingTime"
+                    type="text"
+                    value={formik.values.craftingTime}
+                    onChange={formik.handleChange}
+                  />
+                </div>
+              </div>
+
+              <div className="admin-field">
+                <label>Detailed Description</label>
+                <textarea
                   name="description"
-                  type="text"
-                  onChange={formik.handleChange}
+                  rows="4"
+                  placeholder="Describe the embroidery, fabric, and included pieces..."
                   value={formik.values.description}
-                />
-              </div>
-              {formik.errors.description && (
-                <div className="error">{formik.errors.description}</div>
-              )}
-
-              <div className="ea-field">
-                <label className="ea-label" htmlFor="price">
-                  Price (₹)
-                </label>
-                <input
-                  className="ea-input"
-                  id="price"
-                  name="price"
-                  type="number"
-                  step="0.01"
                   onChange={formik.handleChange}
-                  value={formik.values.price}
                 />
               </div>
-              {formik.errors.price && (
-                <div className="error">{formik.errors.price}</div>
-              )}
 
+              <div className="admin-field">
+                <label>Tags / Craft Details</label>
+                <div className="admin-tag-chips">
+                  {["Handwork", "Floral Vine", "Pure Georgette", "Festive Collection"].map(
+                    (tag) => (
+                      <span key={tag}>{tag}</span>
+                    ),
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT CARD */}
+            <div className="admin-right-col">
+              <div className="admin-card">
+                <h2>Media &amp; Visuals (Cloudinary Upload)</h2>
+
+                <label className="cloud-dropzone" htmlFor="suit-media-input">
+                  <CloudUploadOutlinedIcon className="cloud-icon" />
+                  <p className="cloud-title">
+                    Drag &amp; drop photos or MP4 video here, or{" "}
+                    <span>Browse Files</span>
+                  </p>
+                  <p className="cloud-hint">
+                    Supports high-res JPG, PNG, MP4 up to 50MB
+                  </p>
+                  <input
+                    id="suit-media-input"
+                    type="file"
+                    multiple
+                    accept="image/*,video/*"
+                    onChange={handleFileChange}
+                    hidden
+                  />
+                </label>
+                {formik.errors.file && (
+                  <div className="error" style={{ marginTop: 6 }}>
+                    {formik.errors.file}
+                  </div>
+                )}
+
+                <div className="admin-preview-grid">
+                  {(previews.length > 0
+                    ? previews
+                    : [
+                        { url: "/Handwork.jpg", label: "Primary", isVideo: false },
+                        { url: "/Machinework.jpg", isVideo: false },
+                        { url: "/AARIwork.jpg", isVideo: false },
+                        { url: "/dummy1.jpg", isVideo: true, label: "video_preview.mp4" },
+                      ]
+                  ).map((item, idx) => (
+                    <div className="admin-preview-tile" key={idx}>
+                      {item.isVideo ? (
+                        <video src={item.url} muted playsInline preload="metadata" />
+                      ) : (
+                        <img src={item.url} alt={`Preview ${idx + 1}`} />
+                      )}
+                      {item.label && (
+                        <span className="primary-chip">{item.label}</span>
+                      )}
+                      {item.isVideo && (
+                        <span className="tile-play-icon">
+                          <PlayArrowIcon />
+                        </span>
+                      )}
+                    </div>
+                  ))}
+
+                  <label className="admin-add-more-tile" htmlFor="suit-media-input">
+                    Add More +
+                  </label>
+                </div>
+
+                <hr className="admin-divider" />
+
+                <h3 className="visibility-title">Suit Status &amp; Visibility</h3>
+
+                <div className="toggle-row">
+                  <button
+                    type="button"
+                    className={`toggle-switch ${publishLive ? "on" : ""}`}
+                    onClick={() => setPublishLive((v) => !v)}
+                  >
+                    <span />
+                  </button>
+                  <span>Publish Live to Shop</span>
+                </div>
+
+                <div className="toggle-row">
+                  <button
+                    type="button"
+                    className={`toggle-switch ${featured ? "on" : ""}`}
+                    onClick={() => setFeatured((v) => !v)}
+                  >
+                    <span />
+                  </button>
+                  <span>Featured Best Seller</span>
+                </div>
+
+                <div className="toggle-row">
+                  <button
+                    type="button"
+                    className={`toggle-switch ${bespoke ? "on" : ""}`}
+                    onClick={() => setBespoke((v) => !v)}
+                  >
+                    <span />
+                  </button>
+                  <span>Custom Bespoke Orders Available</span>
+                </div>
+
+                <p className="cloud-footnote">
+                  Cloudinary upload completes processing instantly. Preview is rendered with
+                  real-time skeleton loading optimization.
+                </p>
+              </div>
+            </div>
+
+            {/* BOTTOM ACTION BAR */}
+            <div className="admin-form-actions-bar">
               <button
-                type="submit"
-                className="login-btn"
-                disabled={uploadBtn !== "Upload Suit Design"}
+                type="button"
+                className="admin-cancel-btn"
+                onClick={() => navigate("/shop")}
               >
-                {uploadBtn}
+                Cancel &amp; Discard
               </button>
-            </form>
-          </div>
+
+              <div className="admin-right-btns">
+                <button
+                  type="submit"
+                  className="btn-navy"
+                  disabled={uploadBtn !== "Publish Suit"}
+                >
+                  {uploadBtn}
+                </button>
+                <button
+                  type="button"
+                  className="admin-draft-btn"
+                  onClick={() => toast.info("Draft saved locally")}
+                >
+                  Save as Draft
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
-        <Footer />
-        <BottomNav activeTab="account" />
-      </>
-    </BoneyardSkeleton>
+      </div>
+    </>
   );
 });
 

@@ -1,125 +1,79 @@
-import React, { useState } from "react";
+import React, { useState, memo } from "react";
 import "../styles/MenuCom.css";
-import PersonIcon from "@mui/icons-material/Person";
 import CloseIcon from "@mui/icons-material/Close";
-import NavigateNextIcon from "@mui/icons-material/NavigateNext";
-import CategoriesDrawer from "./CategoriesDrawer";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/MyContext";
+import CategoriesDrawer from "./CategoriesDrawer";
 
-const MenuCom = ({ isOpen, setIsOpen }) => {
+const MenuCom = memo(({ isOpen, setIsOpen }) => {
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
-  const { user } = useAuth();
 
-  const getUserDisplayName = () => {
-    if (!user) return "";
-    const firstName = user.fullname?.firstname || "";
-    const lastName = user.fullname?.lastname || "";
-    if (firstName || lastName) return `${firstName} ${lastName}`.trim();
-    return user.email || "User";
+  const closeMenu = () => {
+    setIsOpen(false);
+    setIsCategoriesOpen(false);
   };
 
   return (
     <>
-      <button
-        type="button"
-        className={`ba-mobile-menu-overlay ${isOpen ? "overlay-show" : ""}`}
-        onClick={() => setIsOpen(false)}
-        aria-label="Close menu"
-      />
-      <div className={`ba-mobile-menu-drawer ${isOpen ? "menu-open" : ""}`}>
-        <div className="ba-menu-header">
-          <span>Menu</span>
+      {isOpen && (
+        <button
+          type="button"
+          className="menu-overlay"
+          onClick={closeMenu}
+          aria-label="Close menu"
+        />
+      )}
+
+      <aside className={`mobile-menu-drawer ${isOpen ? "open" : ""}`}>
+        <div className="menu-header">
+          <span className="menu-brand">RAVNEET BOUTIQUE</span>
           <button
             type="button"
-            className="ba-close-btn"
-            onClick={() => setIsOpen(false)}
+            className="menu-close-btn"
+            onClick={closeMenu}
             aria-label="Close menu"
           >
-            <CloseIcon className="cut-btn" />
+            <CloseIcon />
           </button>
         </div>
-        <ul className="ba-menu-list">
+
+        <ul className="menu-links">
+          <li><Link to="/" onClick={closeMenu}>Home</Link></li>
+          <li><Link to="/shop" onClick={closeMenu}>Shop</Link></li>
           <li>
-            <Link to="/" className="nav-link" onClick={() => setIsOpen(false)}>
-              Home
-            </Link>
-          </li>
-          <li className="ba-list-more">
             <button
               type="button"
-              className="ba-collections-btn"
+              className="menu-cat-trigger"
               onClick={() => setIsCategoriesOpen(true)}
             >
-              <span>
-                Collections <span className="sale-badge">SALE</span>
-              </span>
-              <NavigateNextIcon />
+              Categories
             </button>
           </li>
-          {isCategoriesOpen && (
-            <CategoriesDrawer
-              isOpen={isOpen}
-              setIsOpen={setIsOpen}
-              isCategoriesOpen={isCategoriesOpen}
-              setIsCategoriesOpen={setIsCategoriesOpen}
-            />
-          )}
-          <li>
-            <Link
-              to="/about"
-              className="nav-link"
-              onClick={() => setIsOpen(false)}
-            >
-              About Us
-            </Link>
-          </li>
+          <li><Link to="/about" onClick={closeMenu}>About Us</Link></li>
+          <li><Link to="/policy" onClick={closeMenu}>Store Policies</Link></li>
           <li>
             <a
               href="https://ig.me/m/ravneet_boutique9783?text=Hi"
               target="_blank"
               rel="noopener noreferrer"
-              className="nav-link"
-              onClick={() => setIsOpen(false)}
+              onClick={closeMenu}
             >
-              Contact Us
+              Contact
             </a>
           </li>
-          {user != null ? (
-            <>
-              <li id="ba-menu-footer">
-                <Link
-                  to="/account"
-                  className="nav-link ba-user-link"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <PersonIcon id="ba-person-icon" />
-                  {getUserDisplayName()}
-                </Link>
-              </li>
-              <li id="ba-menu-footer">
-                <Link
-                  to="/logout"
-                  className="nav-link ba-user-link"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <PersonIcon id="ba-person-icon" />
-                  Log Out
-                </Link>
-              </li>
-            </>
-          ) : (
-            <li id="ba-menu-footer">
-              <Link to="/login" className="nav-link ba-user-link">
-                <PersonIcon id="ba-person-icon" />
-                Register/Login
-              </Link>
-            </li>
-          )}
+          <li><Link to="/account" onClick={closeMenu}>My Account</Link></li>
+          <li><Link to="/cart" onClick={closeMenu}>Shopping Cart</Link></li>
+          <li><Link to="/logout" onClick={closeMenu}>Logout</Link></li>
         </ul>
-      </div>
+      </aside>
+
+      <CategoriesDrawer
+        isOpen={isOpen}
+        isCategoriesOpen={isCategoriesOpen}
+        setIsCategoriesOpen={setIsCategoriesOpen}
+        setIsOpen={setIsOpen}
+      />
     </>
   );
-};
+});
 
 export default MenuCom;

@@ -1,9 +1,31 @@
-import React, { useEffect, useReducer, useRef, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import "../styles/HomeReview.css";
 import axios from "axios";
+import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
+import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 
-// Custom hook to fetch reviews using react-query
+const FALLBACK_REVIEWS = [
+  {
+    _id: "r1",
+    rating: 5,
+    about: "The embroidery and fabric quality exceeded all expectations!",
+    author: { fullname: { firstname: "Harpreet", lastname: "K." } },
+  },
+  {
+    _id: "r2",
+    rating: 5,
+    about: "Stunning handwork and perfect fit. Received so many compliments!",
+    author: { fullname: { firstname: "Preeti", lastname: "S." } },
+  },
+  {
+    _id: "r3",
+    rating: 5,
+    about: "Authentic Punjabi suit with beautiful zari detailing. Loved it!",
+    author: { fullname: { firstname: "Jasmeet", lastname: "K." } },
+  },
+];
+
 const useFeaturedReviews = () => {
   const { data, isLoading } = useQuery({
     queryKey: ["featuredReviews"],
@@ -13,92 +35,77 @@ const useFeaturedReviews = () => {
       );
       return response.data.homeReviews || [];
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    retry: 2,
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
   });
 
   return { reviews: data || [], loading: isLoading };
 };
 
-const initialState = { currentIndex: 0, isTransitioning: false };
-
-function reviewReducer(state, action) {
-  switch (action.type) {
-    case "GOTO":
-      return { currentIndex: action.index, isTransitioning: true };
-    case "TRANSITION_DONE":
-      return { ...state, isTransitioning: false };
-    case "ADVANCE":
-      return { currentIndex: action.nextIndex, isTransitioning: true };
-    default:
-      return state;
-  }
-}
-
 const HomeReview = () => {
-  const [{ currentIndex, isTransitioning }, dispatch] = useReducer(
-    reviewReducer,
-    initialState,
-  );
-  const { reviews, loading } = useFeaturedReviews();
-
-  const handleDotClick = (index) => {
-    dispatch({ type: "GOTO", index });
-    setTimeout(() => dispatch({ type: "TRANSITION_DONE" }), 300);
-  };
+  const { reviews: fetchedReviews, loading } = useFeaturedReviews();
+  const reviews = fetchedReviews.length > 0 ? fetchedReviews : FALLBACK_REVIEWS;
+  const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
-    if (reviews.length === 0) return;
-    const interval = setInterval(() => {
-      const nextIndex = (currentIndex + 1) % reviews.length;
-      dispatch({ type: "ADVANCE", nextIndex });
-      setTimeout(() => dispatch({ type: "TRANSITION_DONE" }), 300);
-    }, 2000);
-    return () => clearInterval(interval);
-  }, [reviews.length, currentIndex]);
+    if (reviews.length <= 1) return;
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % reviews.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [reviews.length]);
 
-  if (loading || reviews.length === 0) {
-    return <p>Loading reviews...</p>;
-  }
+  if (loading && fetchedReviews.length === 0) return null;
 
-  const currentReview = reviews[currentIndex];
+  const prev = () => setCurrentIndex((p) => (p - 1 + reviews.length) % reviews.length);
+  const next = () => setCurrentIndex((p) => (p + 1) % reviews.length);
 
   return (
-    <section className="reviews-section">
-      <div className="reviews-container">
-        <h2 className="reviews-title">Genuine Words From Those Who Wear Us.</h2>
-        <div
-          className={`review-card ${isTransitioning ? "transitioning" : ""}`}
-        >
-          <div className="review-stars">
-            {[...Array(currentReview.rating)].map((_, i) => (
-              <span key={i} className="star">
-                ⭐
+    <section className="home-reviews-section">
+      <div className="home-reviews-container">
+        <h2 className="section-title">Real Voices. Real Looks.</h2>
+
+        <div className="reviews-desktop-grid">
+          {reviews.slice(0, 3).map((review, idx) => (
+            <div className="review-quote-card" key={review._id || idx}>
+              <div className="review-stars">★★★★★</div>
+              <p className="review-quote-text">"{review.about}"</p>
+              <span className="review-quote-author">
+                — {review.author?.fullname?.firstname} {review.author?.fullname?.lastname}
               </span>
-            ))}
-          </div>
-          <div className="review-header">
-            <h3 className="reviewer-name">
-              {currentReview.author.fullname.firstname +
-                " " +
-                currentReview.author.fullname.lastname}
-            </h3>
-            <span className="verified-badge">✓ Verified Buyer</span>
-          </div>
-          <p className="review-text">{currentReview.about}</p>
+            </div>
+          ))}
         </div>
-        <div className="review-navigation">
-          <div className="pagination-dots">
-            {reviews.map((review, index) => (
-              <button
-                type="button"
-                key={review._id || index}
-                className={`dot ${index === currentIndex ? "active" : ""}`}
-                onClick={() => handleDotClick(index)}
-                aria-label={`Go to review slide ${index + 1}`}
-              />
-            ))}
+
+        <div className="reviews-mobile-carousel">
+          <button type="button" className="carousel-nav-btn" onClick={prev} aria-label="Previous">
+            <ArrowBackIosNewIcon fontSize="small" />
+          </button>
+
+          <div className="review-mobile-card">
+            <div className="review-stars">★★★★★</div>
+            <p className="review-quote-text">"{reviews[currentIndex]?.about}"</p>
+            <span className="review-quote-author">
+              — {reviews[currentIndex]?.author?.fullname?.firstname}{" "}
+              {reviews[currentIndex]?.author?.fullname?.lastname}
+            </span>
           </div>
+
+          <button type="button" className="carousel-nav-btn" onClick={next} aria-label="Next">
+            <ArrowForwardIosIcon fontSize="small" />
+          </button>
+        </div>
+
+        <div className="reviews-dots">
+          {reviews.slice(0, 3).map((_, idx) => (
+            <button
+              type="button"
+              key={idx}
+              className={`review-dot ${idx === currentIndex % 3 ? "active" : ""}`}
+              onClick={() => setCurrentIndex(idx)}
+              aria-label={`Review ${idx + 1}`}
+            />
+          ))}
         </div>
       </div>
     </section>

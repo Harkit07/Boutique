@@ -1,136 +1,127 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import "../styles/Footer.css";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import { Link } from "react-router-dom";
 
-const sections = [
-  {
-    title: "Quick Links",
-    links: [
-      { label: "Home", path: "/" },
-      { label: "Shop", path: "/shop" },
-      {
-        label: "Contact",
-        external: "https://ig.me/m/ravneet_boutique9783?text=Hi",
-      },
-    ],
-  },
-  {
-    title: "Policies",
-    links: [
-      { label: "Privacy Policy", path: "/policy" },
-      { label: "Terms of Service", path: "/termandconditions" },
-      { label: "Return Policy", path: "/returnpolicy" },
-    ],
-  },
-];
-
-const Footer = () => {
-  const [open, setOpen] = useState([false, false, false]);
+const Footer = ({ compact = false }) => {
+  const [email, setEmail] = useState("");
   const [currentYear] = useState(() => new Date().getFullYear());
 
-  const toggleSection = (idx) => {
-    setOpen((prev) => prev.map((v, i) => (i === idx ? !v : v)));
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    setEmail("");
   };
 
   return (
-    <footer className="custom-footer">
-      <div className="footer-logo-block">
-        <div className="logo-img">
-          <span className="logo-circle">
-            <img src="/logo.jpg" alt="Logo" />
-          </span>
-          <div className="logo-text">Ravneet Boutique</div>
-        </div>
-        <div className="footer-address">
-          Ravneet Boutique Pvt. Ltd.
-          <br />
-          Ward no.3
-          <br />
-          Hansliya
-          <br />
-          Pilibangan 335803
-          <br />
-          Hanumangarh
-        </div>
-        <div className="footer-socials">
-          <a
-            href="https://www.facebook.com/khush.sran.7374"
-            aria-label="Facebook"
-            className="footer-social hover"
-            target="_blank"
-          >
-            <FacebookIcon />
-          </a>
-          <a
-            href="https://www.instagram.com/ravneet_boutique9783"
-            aria-label="Instagram"
-            className="footer-social hover"
-            target="_blank"
-          >
-            <InstagramIcon />
-          </a>
-        </div>
-      </div>
-      <div className="footer-sections">
-        {sections.map((section, idx) => (
-          <div key={section.title} className="footer-section">
-            <button
-              type="button"
-              className="footer-section-header"
-              onClick={() => toggleSection(idx)}
-              aria-expanded={open[idx]}
-            >
-              <span>{section.title}</span>
-              <span className="footer-section-toggle">
-                {open[idx] ? "−" : "+"}
-              </span>
-            </button>
-            {open[idx] && (
-              <ul className="footer-section-links">
-                {section.links.map((link) => (
-                  <li key={link.label}>
-                    {link.external ? (
-                      <a
-                        href={link.external}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {link.label}
-                      </a>
-                    ) : (
-                      <Link to={link.path}>{link.label}</Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
+    <footer className={`custom-footer ${compact ? "footer-compact" : ""}`}>
+      <div className="footer-inner">
+        <div className="footer-brand-col">
+          <div className="footer-logo-row">
+            <img src="/logo.jpg" alt="Ravneet Boutique" className="footer-emblem" />
+            <div>
+              <span className="footer-brand-title">RAVNEET</span>
+              <span className="footer-brand-sub">BOUTIQUE</span>
+            </div>
           </div>
-        ))}
+          <p className="footer-address">
+            Ravneet Boutique Pvt. Ltd.
+            <br />
+            Ward no. 3, Hansliya, Pilibangan,
+            <br />
+            Hanumangarh, Rajasthan 335803
+          </p>
+          <div className="footer-socials">
+            <a
+              href="https://www.facebook.com/khush.sran.7374"
+              aria-label="Facebook"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FacebookIcon fontSize="small" />
+            </a>
+            <a
+              href="https://www.instagram.com/ravneet_boutique9783"
+              aria-label="Instagram"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <InstagramIcon fontSize="small" />
+            </a>
+          </div>
+        </div>
+
+        <div className="footer-links-grid">
+          <div className="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+              <li><Link to="/about">About Us</Link></li>
+              <li><Link to="/shop">Shop</Link></li>
+              <li><Link to="/shop?category=All">Collections</Link></li>
+              <li><Link to="/about">Careers</Link></li>
+              <li><Link to="/policy">Contact Us</Link></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Policies</h4>
+            <ul>
+              <li><Link to="/policy">Privacy Policy</Link></li>
+              <li><Link to="/termandconditions">Terms &amp; Conditions</Link></li>
+              <li><Link to="/returnpolicy">Return &amp; Refund Policy</Link></li>
+              <li><Link to="/policy">Shipping &amp; Delivery</Link></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Customer Support</h4>
+            <ul>
+              <li><Link to="/policy">FAQs</Link></li>
+              <li><Link to="/policy">Custom Orders</Link></li>
+              <li><Link to="/policy">Support Center</Link></li>
+            </ul>
+          </div>
+
+          <div className="footer-col newsletter-col">
+            <h4>Subscribe to our Newsletter</h4>
+            <p>Sign up to our newsletter for exclusive updates and new arrivals.</p>
+            <form className="newsletter-form" onSubmit={handleSubscribe}>
+              <input
+                type="email"
+                placeholder="Email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <button type="submit">Subscribe</button>
+            </form>
+          </div>
+        </div>
       </div>
+
+      {compact && (
+        <div className="footer-mobile-strip">
+          <p>
+            Ravneet Boutique Pvt. Ltd. · Ward no. 3, Hansliya, Pilibangan,
+            Hanumangarh
+          </p>
+          <p>© {currentYear} Ravneet Boutique. All rights reserved.</p>
+        </div>
+      )}
+
       <div className="footer-bottom">
+        <span>
+          © {currentYear} Ravneet Boutique. All rights reserved. Crafted with Tradition.
+        </span>
         <button
           type="button"
-          className="footer-backtotop"
+          className="footer-star-btn"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Back to top"
         >
-          ↑
+          ✦
         </button>
-        <span className="footer-copyright">
-          © {currentYear} Ravneet Boutique. All rights reserved.
-        </span>
       </div>
-      <a
-        href="https://wa.me/919999999999"
-        className="footer-whatsapp"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="WhatsApp"
-      >
-        <span>🟢</span>
-      </a>
     </footer>
   );
 };

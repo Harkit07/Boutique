@@ -12,6 +12,7 @@ import {
   UiProvider,
   SuitsProvider,
   FilterProvider,
+  WishlistProvider,
 } from "./context/MyContext";
 
 const queryClient = new QueryClient({
@@ -31,7 +32,9 @@ createRoot(document.getElementById("root")).render(
           <UiProvider>
             <SuitsProvider>
               <FilterProvider>
-                <App />
+                <WishlistProvider>
+                  <App />
+                </WishlistProvider>
               </FilterProvider>
             </SuitsProvider>
           </UiProvider>

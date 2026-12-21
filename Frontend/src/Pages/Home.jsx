@@ -18,7 +18,7 @@ const Home = memo(() => {
         <div className="main">
           <HomeCom />
         </div>
-        <Footer />
+        <Footer compact />
         <BottomNav activeTab="home" />
       </>
     </BoneyardSkeleton>

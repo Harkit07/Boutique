@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 
 function AccountForm() {
   const { user, setUser, token } = useAuth();
-  const [updateBtn, setUpdateBtn] = useState("Update Address");
+  const [updateBtn, setUpdateBtn] = useState("Save Changes");
   const [formData, setFormData] = useState({
     firstname: user?.fullname?.firstname || "",
     lastname: user?.fullname?.lastname || "",
@@ -14,123 +14,102 @@ function AccountForm() {
     phone: user?.phone || "",
   });
 
-  function handleChange(e) {
+  const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-  }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setUpdateBtn("Updating...");
-    const response = await axios.patch(
-      `${import.meta.env.VITE_BASE_URL}/users/me`,
-      {
-        fullname: {
-          firstname: formData.firstname,
-          lastname: formData.lastname,
+    try {
+      const response = await axios.patch(
+        `${import.meta.env.VITE_BASE_URL}/users/me`,
+        {
+          fullname: {
+            firstname: formData.firstname,
+            lastname: formData.lastname,
+          },
+          address: formData.address,
+          city: formData.city,
+          phone: formData.phone,
         },
-        address: formData.address,
-        city: formData.city,
-        phone: formData.phone,
-      },
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
-    if (response.status === 200) {
-      toast.success("Account updated!");
-      setUser(response.data.user);
-      setUpdateBtn("Update Address");
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (response.status === 200) {
+        toast.success("Profile updated!");
+        setUser(response.data.user);
+      }
+    } catch {
+      toast.error("Update failed");
+    } finally {
+      setUpdateBtn("Save Changes");
     }
   };
 
   return (
-    <div className="ea-page-wrapper">
-      <form onSubmit={handleSubmit}>
-        <h2 className="ea-card-title">Edit address: Default addresses</h2>
-
+    <form className="account-edit-form" onSubmit={handleSubmit}>
+      <div className="ea-grid-2">
         <div className="ea-field">
-          <label className="ea-label" htmlFor="firstname">
-            First name
-          </label>
+          <label htmlFor="firstname">First Name</label>
           <input
-            className="ea-input"
             id="firstname"
             name="firstname"
             type="text"
-            aria-label="First name"
-            onChange={handleChange}
             value={formData.firstname}
+            onChange={handleChange}
           />
         </div>
-
         <div className="ea-field">
-          <label className="ea-label" htmlFor="lastname">
-            Last name
-          </label>
+          <label htmlFor="lastname">Last Name</label>
           <input
-            className="ea-input"
             id="lastname"
             name="lastname"
             type="text"
-            placeholder="Your last name"
-            aria-label="Last name"
-            onChange={handleChange}
             value={formData.lastname}
-          />
-        </div>
-
-        <div className="ea-field">
-          <label className="ea-label" htmlFor="address">
-            Address
-          </label>
-          <input
-            className="ea-input"
-            id="address"
-            name="address"
-            type="text"
-            placeholder="your address"
-            aria-label="Street address"
             onChange={handleChange}
-            value={formData.address}
           />
         </div>
+      </div>
 
+      <div className="ea-field">
+        <label htmlFor="address">Address</label>
+        <input
+          id="address"
+          name="address"
+          type="text"
+          value={formData.address}
+          onChange={handleChange}
+        />
+      </div>
+
+      <div className="ea-grid-2">
         <div className="ea-field">
-          <label className="ea-label" htmlFor="city">
-            City
-          </label>
+          <label htmlFor="city">City</label>
           <input
-            className="ea-input"
             id="city"
             name="city"
             type="text"
-            placeholder="your city"
-            aria-label="City"
-            onChange={handleChange}
             value={formData.city}
+            onChange={handleChange}
           />
         </div>
-
         <div className="ea-field">
-          <label className="ea-label" htmlFor="phone">
-            Phone
-          </label>
+          <label htmlFor="phone">Phone</label>
           <input
-            className="ea-input"
             id="phone"
             name="phone"
-            type="number"
-            placeholder="your phone"
-            aria-label="Phone number"
-            onChange={handleChange}
+            type="text"
             value={formData.phone}
+            onChange={handleChange}
           />
         </div>
+      </div>
 
-        <button type="submit" className="login-btn">
-          {updateBtn}
-        </button>
-      </form>
-    </div>
+      <button type="submit" className="btn-navy">
+        {updateBtn}
+      </button>
+    </form>
   );
 }
 

@@ -1,12 +1,12 @@
 import "./App.css";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { ToastContainer } from "react-toastify";
-import { Navigate } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import { Skeleton as BoneyardSkeleton } from "boneyard-js/react";
 import Login from "./Pages/Login";
 import Home from "./Pages/Home";
+
 const Account = lazy(() => import("./Pages/Account"));
 const Shop = lazy(() => import("./Pages/Shop"));
 const Signup = lazy(() => import("./Pages/Signup"));
@@ -33,7 +33,6 @@ function App() {
         hideProgressBar={false}
         newestOnTop={false}
         closeOnClick
-        rtl={false}
         pauseOnFocusLoss
         draggable
         pauseOnHover
@@ -45,7 +44,7 @@ function App() {
         <ErrorBoundary>
           <Routes>
             <Route path="/login" element={<Login />} />
-            <Route path="/home" element={<Navigate to="/" />} />
+            <Route path="/home" element={<Navigate to="/" replace />} />
             <Route path="/" element={<Home />} />
             <Route
               path="/account"
@@ -80,6 +79,7 @@ function App() {
             <Route path="/resetpass" element={<ResetPass />} />
             <Route path="/about" element={<About />} />
             <Route path="/policy" element={<Policy />} />
+            <Route path="/policies" element={<Policy />} />
             <Route path="/returnpolicy" element={<ReturnPolicy />} />
             <Route path="/termandconditions" element={<TermConditions />} />
             <Route path="*" element={<PageNotFound />} />

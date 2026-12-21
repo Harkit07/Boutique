@@ -1,7 +1,6 @@
 import React, { memo } from "react";
 import HeaderCom from "../components/HeaderCom";
-import BottomNav from "../components/BottomNav";
-import LoginCom from "../components/LoginCom";
+import AuthCom from "../components/AuthCom";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -11,10 +10,9 @@ const Login = memo(() => {
   return (
     <>
       <HeaderCom />
-      <div className="main login-page">
-        <LoginCom />
+      <div className="main">
+        <AuthCom defaultTab="login" />
       </div>
-      <BottomNav activeTab="account" />
     </>
   );
 });

@@ -1,131 +1,234 @@
-.about-section {
-  padding: 60px 20px;
-  background: linear-gradient(to right, #fdfbfb, #f7f3f9);
-  display: flex;
-  justify-content: center;
+.about-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
 }
 
-.about-card {
-  max-width: 800px;
-  background: var(--color-surface-white);
-  padding: 50px 35px;
-  border-radius: var(--radius-sm);
+.about-hero {
   text-align: center;
-  box-shadow: var(--shadow-1);
-  transition: transform var(--motion-duration-instant);
+  margin-bottom: 28px;
 }
 
-.about-card:hover {
-  transform: translateY(-5px);
+.about-emblem-large {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--color-gold);
 }
 
-.about-logo-wrapper img {
-  width: 120px;
-  height: 120px;
+.about-emblem-large img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border-radius: var(--radius-lg);
-  border: 4px solid #e8dff5;
-  margin-bottom: var(--space-7);
 }
 
-.about-title {
-  font-size: var(--font-size-4xl);
-  font-weight: var(--font-weight-semibold);
+.about-hero h1 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin-bottom: 6px;
+}
+
+.about-hero p {
+  font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
 
-.about-tagline {
-  font-size: var(--font-size-md);
-  color: #a084ca;
-  letter-spacing: 1px;
+.about-collage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
 }
 
-.about-divider {
-  width: 60px;
-  height: 3px;
-  background: #a084ca;
-  margin: var(--space-7) auto;
-  border-radius: var(--radius-xs);
+.about-collage-grid img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
 }
 
-.about-description {
-  font-size: var(--font-size-md);
-  color: var(--color-text-primary);
+.about-heritage-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 28px;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.about-founder-photo {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  height: 310px;
+  border: 1px solid var(--color-border);
+}
+
+.about-founder-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.founder-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(transparent, rgba(11, 31, 58, 0.85));
+  color: var(--color-white);
+  padding: 24px 16px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.founder-caption strong {
+  font-family: var(--font-family-heading);
+  font-size: 1.05rem;
+}
+
+.founder-caption span {
+  font-size: 0.72rem;
+  color: var(--color-gold-light);
+}
+
+.about-heritage-text h2 {
+  font-size: 1.5rem;
+  margin: 10px 0 12px;
+}
+
+.about-heritage-text p {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: 10px;
   line-height: 1.7;
 }
 
-.highlight {
-  color: #a084ca;
-  font-weight: var(--font-weight-semibold);
+.founder-signature {
+  font-family: var(--font-family-heading);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--color-gold-dark);
+  margin-top: 8px;
 }
 
-.mission-box {
-  margin-top: var(--space-7);
-  background: #faf7ff;
-  padding: var(--space-8);
-  border-radius: var(--radius-sm);
-  text-align: left;
-}
-
-.mission-box h3 {
+.about-promise-section {
   text-align: center;
-  margin-bottom: var(--space-5);
+  margin-bottom: 40px;
 }
 
-.mission-box li {
-  margin-bottom: var(--space-4);
-  font-size: var(--font-size-md);
-  color: var(--color-text-primary);
+.about-promise-section h2 {
+  font-size: 1.6rem;
+  margin-bottom: 4px;
 }
 
-@media (max-width: 768px) {
-  .about-card {
-    padding: 35px 20px;
-  }
-  .about-title {
-    font-size: var(--font-size-3xl);
-  }
+.about-promise-sub {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-bottom: 20px;
 }
 
-.add-suit-page {
-  padding-bottom: 80px;
+.about-promise-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
 }
 
-.ea-select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23444444' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 20px center;
-  background-size: 14px 10px;
-  padding-right: 44px;
-  cursor: pointer;
+.promise-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px 18px;
+  box-shadow: var(--shadow-1);
 }
 
-.ea-select:hover {
-  border-color: var(--color-text-secondary);
-}
-.ea-select:focus {
-  border-color: var(--color-surface-raised);
-  background-color: var(--color-surface-white);
-  outline: none;
+.promise-icon {
+  font-size: 2rem !important;
+  color: var(--color-gold-dark);
+  margin-bottom: 8px;
 }
 
-.ea-select option {
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--font-size-md);
-  font-family: var(--font-family-primary);
-  background: var(--color-surface-white);
+.promise-card h3 {
+  font-family: var(--font-family-body);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.promise-card p {
+  font-size: 0.78rem;
   color: var(--color-text-secondary);
 }
 
-@media (max-width: 600px) {
-  .add-suit-page {
-    padding-bottom: 70px;
+.about-atelier-section {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.about-atelier-section h2 {
+  font-size: 1.35rem;
+  margin-bottom: 16px;
+}
+
+.atelier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.atelier-grid img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.visit-boutique-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  text-align: center;
+  box-shadow: var(--shadow-1);
+}
+
+.visit-boutique-card h2 {
+  font-size: 1.25rem;
+  margin-bottom: 6px;
+}
+
+.visit-address {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  margin-bottom: 14px;
+}
+
+.visit-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 0.75rem;
+  color: var(--color-navy);
+}
+
+.visit-contact-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (max-width: 767px) {
+  .about-collage-grid,
+  .about-heritage-grid,
+  .about-promise-grid,
+  .atelier-grid {
+    grid-template-columns: 1fr;
   }
-  .ea-select {
-    background-position: right 16px center;
-    padding-right: 36px;
+
+  .about-collage-grid img {
+    height: 190px;
   }
 }

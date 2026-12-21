@@ -9,6 +9,7 @@ import _protected_page from './protected-page.bones.json'
 import _reset_password_page from './reset-password-page.bones.json'
 import _return_policy_page from './return-policy-page.bones.json'
 import _shop_page from './shop-page.bones.json'
+import _terms_page from './terms-page.bones.json'
 
 registerBones({
   "about-page": _about_page,
@@ -18,4 +19,5 @@ registerBones({
   "reset-password-page": _reset_password_page,
   "return-policy-page": _return_policy_page,
   "shop-page": _shop_page,
+  "terms-page": _terms_page,
 })
