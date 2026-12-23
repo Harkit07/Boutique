@@ -4,6 +4,11 @@ const BlacklistToken = require("../models/blacklistToken.js");
 const { validationResult } = require("express-validator");
 const nodemailer = require("nodemailer");
 const bcrypt = require("bcrypt");
+const crypto = require("crypto");
+
+const MAX_OTP_ATTEMPTS = 5;
+const OTP_TTL = 5 * 60 * 1000;
+const OTP_COOLDOWN = 60 * 1000;
 
 module.exports.signupUser = async (req, res) => {
   const { fullname, email, password } = req.body;
@@ -99,14 +104,22 @@ module.exports.forgotPassword = async (req, res) => {
   const user = await User.findOne({ email });
   if (!user) return res.status(404).json({ message: "User not found" });
 
-  // Generate 6-digit OTP
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  // One code per minute per account
+  if (user.otpExpire && user.otpExpire - Date.now() > OTP_TTL - OTP_COOLDOWN) {
+    return res
+      .status(429)
+      .json({ message: "Please wait a minute before requesting a new OTP" });
+  }
+
+  // Generate 6-digit OTP with a secure random source
+  const otp = crypto.randomInt(100000, 1000000).toString();
 
   // Hash OTP before storing
   const hashedOTP = await bcrypt.hash(otp, 10);
 
   user.resetOTP = hashedOTP;
-  user.otpExpire = Date.now() + 5 * 60 * 1000; // 5 minutes
+  user.otpExpire = Date.now() + OTP_TTL; // 5 minutes
+  user.otpAttempts = 0;
   await user.save();
 
   // Send email with plain OTP
@@ -141,16 +154,26 @@ module.exports.forgotPassword = async (req, res) => {
 module.exports.resetPassword = async (req, res) => {
   const { email, otp, password } = req.body;
 
-  const user = await User.findOne({ email });
-  if (!user) return res.status(404).json({ message: "User not found" });
+  // Count the attempt in the same query, so parallel guesses can't skip the cap
+  const user = await User.findOneAndUpdate(
+    {
+      email,
+      resetOTP: { $exists: true },
+      otpExpire: { $gt: new Date() },
+      otpAttempts: { $not: { $gte: MAX_OTP_ATTEMPTS } },
+    },
+    { $inc: { otpAttempts: 1 } },
+    { returnDocument: "after" },
+  );
 
-  // Check OTP expiry
-  if (user.otpExpire < Date.now()) {
-    return res.status(400).json({ message: "OTP expired" });
+  // Covers: no such user, no OTP requested, expired, or too many attempts
+  if (!user) {
+    return res
+      .status(400)
+      .json({ message: "Invalid or expired OTP. Request a new one." });
   }
 
-  // Compare provided OTP with hashed OTP
-  const isOTPValid = await bcrypt.compare(otp, user.resetOTP);
+  const isOTPValid = await bcrypt.compare(String(otp), user.resetOTP);
   if (!isOTPValid) {
     return res.status(400).json({ message: "Invalid OTP" });
   }

@@ -36,6 +36,10 @@ const userSchema = new mongoose.Schema({
     type: String,
   },
   otpExpire: Date,
+  otpAttempts: {
+    type: Number,
+    default: 0,
+  },
   address: {
     type: String,
   },
@@ -60,6 +64,17 @@ const userSchema = new mongoose.Schema({
       },
     ],
     default: [], // 👈 THIS fixes your issue
+  },
+});
+
+// Never send secrets to the browser
+userSchema.set("toJSON", {
+  transform: (doc, ret) => {
+    delete ret.password;
+    delete ret.resetOTP;
+    delete ret.otpExpire;
+    delete ret.otpAttempts;
+    return ret;
   },
 });
 

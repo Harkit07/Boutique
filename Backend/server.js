@@ -17,6 +17,8 @@ const reviewRouter = require("./routes/review.js");
 const cartRouter = require("./routes/cart.js");
 
 const app = express();
+// One proxy (Vercel) sits in front, so req.ip is the real visitor
+app.set("trust proxy", 1);
 const port = process.env.PORT;
 
 main()
@@ -59,10 +61,17 @@ const authLimiter = rateLimit({
   message: { message: "Too many attempts, please try again later." },
 });
 
+// Counts every request, so nobody can keep asking for new OTPs
+const otpRequestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  message: { message: "Too many OTP requests, please try again later." },
+});
+
 // Apply only to the sensitive auth routes
 app.use("/auth/login", authLimiter);
 app.use("/auth/signup", authLimiter);
-app.use("/auth/forgot-password", authLimiter);
+app.use("/auth/forgot-password", otpRequestLimiter);
 app.use("/auth/reset-password", authLimiter);
 
 app.use("/auth", authRouter);

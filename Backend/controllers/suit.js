@@ -14,6 +14,7 @@ module.exports.getSuit = async (req, res) => {
     path: "review",
     populate: {
       path: "author",
+      select: "fullname",
     },
   });
 
@@ -51,7 +52,7 @@ module.exports.delSuit = async (req, res) => {
 
 module.exports.homeReviews = async (req, res) => {
   const homeReviews = await Review.find({ rating: { $gt: 3 } })
-    .populate("author")
+    .populate("author", "fullname")
     .sort({ rating: -1, createdAt: -1 }) // optional: highest rating first
     .limit(5);
 
