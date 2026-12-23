@@ -4,6 +4,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
 import SearchIcon from "@mui/icons-material/Search";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import FavoriteIcon from "@mui/icons-material/Favorite";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import CloseIcon from "@mui/icons-material/Close";
@@ -19,8 +20,8 @@ const HeaderCom = ({ adminMode = false }) => {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const { user } = useAuth();
-  const { searchQuery, setSearchQuery } = useFilter();
   const { count: wishlistCount } = useWishlist();
+  const { searchQuery, setSearchQuery } = useFilter();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -31,16 +32,15 @@ const HeaderCom = ({ adminMode = false }) => {
   const isSuitPage = path.startsWith("/suit/");
   const isShopPage = path === "/shop";
   const isCartPage = path === "/cart";
+  const isWishlistPage = path === "/wishlist";
 
-  // Keep header input synced with global searchQuery / URL ?q=
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const urlQ = params.get("q");
     if (urlQ !== null) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSearchTerm(urlQ);
-    } else if (isShopPage) {
-      setSearchTerm(searchQuery || "");
+    } else if (isShopPage && searchQuery) {
+      setSearchTerm(searchQuery);
     }
   }, [location.search, isShopPage, searchQuery]);
 
@@ -112,26 +112,66 @@ const HeaderCom = ({ adminMode = false }) => {
     );
   }
 
-  return (
-    <>
-      {!isAuthPage && (
-        <div className="announcement-bar">
-          Complimentary Shipping Across India | Handcrafted
-        </div>
-      )}
+  // Clean auth header: never renders duplicate giant logos or mobile back+desktop nav at same time
+  if (isAuthPage) {
+    return (
+      <>
+        <header className="site-header auth-header">
+          <Link to="/" className="header-brand">
+            <img
+              src="/logo.jpg"
+              alt="Ravneet Boutique Logo"
+              className="brand-emblem"
+            />
+            <div className="brand-text">
+              <span className="brand-name">RAVNEET</span>
+              <span className="brand-sub">BOUTIQUE</span>
+            </div>
+          </Link>
 
-      <header className={`site-header ${isAuthPage ? "auth-header" : ""}`}>
-        {/* Mobile Left */}
-        <div className="header-mobile-left">
-          {isAuthPage ? (
+          <nav className="desktop-nav">
+            <Link to="/" className="nav-link">Home</Link>
+            <Link to="/shop" className="nav-link">Shop</Link>
+            <Link to="/about" className="nav-link">About Us</Link>
+            <a
+              href="https://ig.me/m/ravneet_boutique9783?text=Hi"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nav-link"
+            >
+              Contact
+            </a>
+          </nav>
+
+          <div className="header-actions">
             <button
               type="button"
               className="icon-btn"
-              onClick={() => navigate(-1)}
-              aria-label="Back"
+              onClick={() => navigate("/")}
+              aria-label="Close auth"
             >
-              <ArrowBackIosNewIcon fontSize="small" />
+              <CloseIcon />
             </button>
+          </div>
+        </header>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className="announcement-bar">
+        Complimentary Shipping Across India | Handcrafted
+      </div>
+
+      <header className="site-header">
+        {/* Mobile Left */}
+        <div className="header-mobile-left">
+          {isWishlistPage ? (
+            <Link to="/account" className="mobile-back-link">
+              <KeyboardArrowLeftIcon fontSize="small" />
+              <span>Account</span>
+            </Link>
           ) : isSuitPage ? (
             <Link to="/shop" className="mobile-back-link">
               <KeyboardArrowLeftIcon fontSize="small" />
@@ -182,18 +222,13 @@ const HeaderCom = ({ adminMode = false }) => {
           )}
         </div>
 
-        {/* Desktop Brand */}
-        <Link to="/" className="header-brand desktop-only">
-          <img src="/logo.jpg" alt="Ravneet Boutique Logo" className="brand-emblem" />
-          <div className="brand-text">
-            <span className="brand-name">RAVNEET</span>
-            <span className="brand-sub">BOUTIQUE</span>
-          </div>
-        </Link>
-
-        {/* Centered Mobile Brand */}
-        <Link to="/" className="header-brand mobile-only">
-          <img src="/logo.jpg" alt="Ravneet Boutique Logo" className="brand-emblem" />
+        {/* Brand (single instance, controlled by CSS breakpoint) */}
+        <Link to="/" className="header-brand">
+          <img
+            src="/logo.jpg"
+            alt="Ravneet Boutique Logo"
+            className="brand-emblem"
+          />
           <div className="brand-text">
             <span className="brand-name">RAVNEET</span>
             <span className="brand-sub">BOUTIQUE</span>
@@ -221,16 +256,16 @@ const HeaderCom = ({ adminMode = false }) => {
           </a>
         </nav>
 
-        {/* Desktop Right + Mobile Right */}
+        {/* Actions */}
         <div className="header-actions">
-          {!isAuthPage && !isCartPage && (
+          {!isCartPage && (
             <form className="header-search desktop-only" onSubmit={submitSearch}>
               <button type="submit" className="header-search-submit" aria-label="Search">
                 <SearchIcon fontSize="small" />
               </button>
               <input
                 type="text"
-                placeholder="Search suits, handwork..."
+                placeholder="Search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -253,12 +288,6 @@ const HeaderCom = ({ adminMode = false }) => {
 
           {isSuitPage && (
             <>
-              <Link to="/account" className="icon-btn mobile-only" aria-label="Wishlist">
-                <FavoriteBorderIcon />
-                {wishlistCount > 0 && (
-                  <span className="cart-badge">{wishlistCount}</span>
-                )}
-              </Link>
               <button
                 type="button"
                 className="icon-btn mobile-only"
@@ -274,7 +303,7 @@ const HeaderCom = ({ adminMode = false }) => {
             </>
           )}
 
-          {!isCartPage && !isAuthPage && (
+          {!isCartPage && (
             <Link
               to={user ? "/account" : "/login"}
               className="icon-btn desktop-only"
@@ -284,53 +313,30 @@ const HeaderCom = ({ adminMode = false }) => {
             </Link>
           )}
 
-          {!isSuitPage && !isCartPage && !isAuthPage && (
-            <Link to="/shop" className="icon-btn" aria-label="Wishlist">
-              <FavoriteBorderIcon />
-              {wishlistCount > 0 && (
-                <span className="cart-badge">{wishlistCount}</span>
-              )}
-            </Link>
-          )}
+          <Link
+            to="/wishlist"
+            className={`icon-btn wishlist-header-link ${
+              isWishlistPage ? "active-wishlist" : ""
+            }`}
+            aria-label="Wishlist"
+          >
+            {isWishlistPage ? (
+              <FavoriteIcon className="wishlist-header-icon active" />
+            ) : (
+              <FavoriteBorderIcon className="wishlist-header-icon" />
+            )}
+            {wishlistCount > 0 && <span className="cart-badge">{wishlistCount}</span>}
+          </Link>
 
-          {isCartPage && (
-            <>
-              <Link to="/shop" className="icon-btn" aria-label="Wishlist">
-                <FavoriteBorderIcon />
-                {wishlistCount > 0 && (
-                  <span className="cart-badge">{wishlistCount}</span>
-                )}
-              </Link>
-              <Link
-                to={user ? "/account" : "/login"}
-                className="icon-btn"
-                aria-label="Account"
-              >
-                <PersonOutlinedIcon />
-              </Link>
-            </>
-          )}
-
-          {isAuthPage ? (
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => navigate("/")}
-              aria-label="Close"
-            >
-              <CloseIcon />
-            </button>
-          ) : (
-            <Link to="/cart" className="icon-btn cart-icon-btn" aria-label="Cart">
-              <ShoppingBagIcon />
-              {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
-            </Link>
-          )}
+          <Link to="/cart" className="icon-btn cart-icon-btn" aria-label="Cart">
+            <ShoppingBagIcon />
+            {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+          </Link>
         </div>
       </header>
 
       {/* Mobile slide-down search bar */}
-      {mobileSearchOpen && !isAuthPage && (
+      {mobileSearchOpen && (
         <form className="mobile-search-dropdown" onSubmit={submitSearch}>
           <div className="mobile-search-inner">
             <SearchIcon fontSize="small" className="mobile-search-icon" />

@@ -83,6 +83,7 @@ const HomeCom = memo(() => {
 
   return (
     <div className="home">
+      {/* HERO — dots removed */}
       <section className="hero-banner">
         <div className="hero-content">
           <p className="hero-eyebrow">DISCOVER OUR</p>
@@ -102,11 +103,6 @@ const HomeCom = memo(() => {
           >
             SHOP NOW
           </button>
-          <div className="hero-dots">
-            <span className="active" />
-            <span />
-            <span />
-          </div>
         </div>
 
         <div className="hero-visual">
@@ -119,6 +115,7 @@ const HomeCom = memo(() => {
         </div>
       </section>
 
+      {/* DRESS THE MOMENT */}
       <section className="home-section dress-moment">
         <h2 className="section-title">Dress the Moment</h2>
         <p className="section-subtitle">
@@ -145,6 +142,7 @@ const HomeCom = memo(() => {
         </div>
       </section>
 
+      {/* BEST SELLERS */}
       <section className="home-section best-sellers">
         <h2 className="section-title">Best Sellers</h2>
         <p className="section-subtitle">
@@ -241,6 +239,7 @@ const HomeCom = memo(() => {
         </div>
       </section>
 
+      {/* PROMO BANNERS */}
       <section className="home-section promo-section">
         <div className="promo-stack">
           <div
@@ -279,6 +278,7 @@ const HomeCom = memo(() => {
         </div>
       </section>
 
+      {/* INSIDE RAVNEET */}
       <section className="home-section inside-ravneet-wrap">
         <div className="inside-ravneet-banner">
           <span className="inside-hand">✋</span>

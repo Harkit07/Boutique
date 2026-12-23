@@ -14,11 +14,13 @@ const Logout = lazy(() => import("./Pages/Logout"));
 const ResetPass = lazy(() => import("./Pages/ResetPass"));
 const AddNewSuit = lazy(() => import("./Pages/AddNewSuit"));
 const SuitView = lazy(() => import("./Pages/SuitView"));
+const Wishlist = lazy(() => import("./Pages/Wishlist"));
 const About = lazy(() => import("./Pages/About"));
 const Policy = lazy(() => import("./Pages/Policy"));
 const ReturnPolicy = lazy(() => import("./Pages/ReturnPolicy"));
 const TermConditions = lazy(() => import("./Pages/TermConditions"));
 const Cart = lazy(() => import("./Pages/Cart"));
+
 import UserProtectedWrapper from "./components/UserProtectedWrapper";
 import AdminProtectedWrapper from "./components/AdminProtectedWrapper";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -54,6 +56,7 @@ function App() {
                 </UserProtectedWrapper>
               }
             />
+            <Route path="/wishlist" element={<Wishlist />} />
             <Route
               path="/cart"
               element={

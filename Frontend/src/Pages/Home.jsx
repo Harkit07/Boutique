@@ -12,16 +12,18 @@ const Home = memo(() => {
   const isBoneyard = useBoneyard();
 
   return (
-    <BoneyardSkeleton name="home-page" loading={loading || isBoneyard}>
-      <>
-        <HeaderCom />
-        <div className="main">
-          <HomeCom />
-        </div>
-        <Footer compact />
-        <BottomNav activeTab="home" />
-      </>
-    </BoneyardSkeleton>
+    <>
+      <HeaderCom />
+      <BoneyardSkeleton name="home-page" loading={loading || isBoneyard}>
+        <>
+          <div className="main">
+            <HomeCom />
+          </div>
+          <Footer compact />
+          <BottomNav activeTab="home" />
+        </>
+      </BoneyardSkeleton>
+    </>
   );
 });
 

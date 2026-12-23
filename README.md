@@ -31,6 +31,7 @@ A production-ready full-stack e-commerce web application built with the MERN sta
 - 🔑 **Password Reset Flow** — Email-based OTP with 5‑minute expiry for reliable account recovery
 - 👤 **Profile Management** — Update name, address, city, and phone number
 - 🛒 **Shopping Cart** — Add/remove items, quantity controls, persisted in database
+- 🧭 **Responsive Site Navigation** — Persistent header with desktop links, mobile navigation, search, wishlist, and cart access
 - 📦 **Product Management** — Full CRUD for suits with multiple image/video uploads via Cloudinary
 - ⭐ **Customer Reviews** — Star rating + text; users can delete their own, admins can delete any
 - 🖼️ **Cloud Storage** — Images and videos stored and optimised via Cloudinary
